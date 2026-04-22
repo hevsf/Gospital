@@ -1,0 +1,224 @@
+{% extends "base.html" %}
+
+{% block title %}Медицинская система - Запросы{% endblock %}
+
+{% block extra_css %}
+<style>
+    .query-selector { 
+        background: var(--bg-light); 
+        padding: 20px; 
+        border-radius: 8px; 
+        margin-bottom: 20px; 
+        border: 1px solid var(--border-color); 
+    }
+    
+    .param-group { 
+        margin: 20px 0; 
+    }
+    
+    .param-group label { 
+        display: block; 
+        margin-bottom: 8px; 
+        font-weight: 600; 
+        color: var(--text-dark); 
+    }
+    
+    .param-group input, .param-group select {
+        width: 100%; 
+        max-width: 400px; 
+        padding: 12px 15px;
+        border: 1px solid var(--border-color); 
+        border-radius: 8px;
+        font-size: 14px;
+        background: white;
+    }
+    
+    .param-group input:focus, .param-group select:focus {
+        border-color: var(--primary-blue);
+        box-shadow: 0 0 0 3px rgba(44, 128, 255, 0.1);
+    }
+    
+    .form-container { 
+        background: white; 
+        padding: 25px; 
+        border-radius: 8px; 
+        border: 1px solid var(--border-color); 
+        margin-bottom: 20px; 
+        box-shadow: 0 2px 8px rgba(0,0,0,0.04); 
+    }
+    
+    .query-description { 
+        color: var(--text-light); 
+        font-style: italic; 
+        margin: 10px 0; 
+        font-size: 14px; 
+    }
+    
+    .form-actions { 
+        margin-top: 25px; 
+        padding-top: 15px; 
+        border-top: 1px solid var(--border-color); 
+    }
+    
+    .no-params {
+        color: var(--text-light); 
+        font-style: italic; 
+        padding: 15px;
+        background: var(--bg-light); 
+        border-radius: 8px; 
+        text-align: center;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="page-title">Работа с запросами</h1>
+    <p style="color: var(--text-light); margin-bottom: 30px;">Выберите запрос для выполнения</p>
+
+    <!-- Выбор запроса -->
+    <div class="query-selector">
+        <label for="query_name"><strong>Выберите запрос:</strong></label>
+        <select name="query_name" id="query_name" class="form-control-custom" onchange="loadQueryForm()">
+            <option value="">-- Выберите запрос --</option>
+            {% for query_key, query in queries.items() %}
+                <option value="{{ query_key }}" {% if query_key == selected_query %}selected{% endif %}>
+                    {{ query.name }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <!-- Динамическая форма -->
+    <div id="formContainer">
+        {% if query_data %}
+        <div class="form-container">
+            <h3 style="color: var(--primary-blue); margin-bottom: 5px;">{{ query_data.name }}</h3>
+            <p class="query-description">{{ query_data.description }}</p>
+
+            <form method="POST" id="queryForm">
+                <input type="hidden" name="query_name" value="{{ selected_query }}">
+
+                {% for param in query_data.params %}
+                <div class="param-group">
+                    <label for="{{ param.name }}">
+                        {{ param.label }}{% if param.required %} <span style="color: #dc3545;">*</span>{% endif %}
+                    </label>
+                    {% if param.type == 'text' %}
+                        <input type="text" id="{{ param.name }}" name="{{ param.name }}"
+                               {% if param.required %}required{% endif %}
+                               placeholder="{{ param.get('placeholder', '') }}"
+                               class="form-control-custom">
+                    {% elif param.type == 'number' %}
+                        <input type="number" id="{{ param.name }}" name="{{ param.name }}"
+                               {% if param.required %}required{% endif %}
+                               placeholder="{{ param.get('placeholder', '') }}"
+                               class="form-control-custom">
+                    {% elif param.type == 'date' %}
+                        <input type="date" id="{{ param.name }}" name="{{ param.name }}"
+                               {% if param.required %}required{% endif %}
+                               class="form-control-custom">
+                    {% endif %}
+                    {% if param.get('placeholder') %}
+                        <small style="color: var(--text-light); display: block; margin-top: 5px;">
+                            Пример: {{ param.placeholder }}
+                        </small>
+                    {% endif %}
+                </div>
+                {% endfor %}
+
+                {% if query_data.params|length == 0 %}
+                    <div class="no-params">
+                        Этот запрос не требует дополнительных параметров
+                    </div>
+                {% endif %}
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary-custom">Выполнить запрос</button>
+                    <button type="button" class="btn btn-secondary-custom" onclick="clearForm()">Очистить</button>
+                </div>
+            </form>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Сообщения об ошибках -->
+    {% if error %}
+        <div class="alert-custom alert alert-danger">
+            <strong>Ошибка:</strong> {{ error }}
+        </div>
+    {% endif %}
+
+    <!-- Результаты -->
+    {% if results is not none %}
+    <div class="mt-4">
+        <h3 style="color: #28a745;">
+            Результаты запроса
+            <span class="badge-custom" style="background: #28a745; color: white;">
+                {{ results|length }}
+            </span>
+        </h3>
+
+        {% if results %}
+            <div style="overflow-x: auto; max-height: 600px; overflow-y: auto; margin-top: 20px;">
+                <table class="table-custom">
+                    <thead>
+                        <tr>
+                            {% for key in results[0].keys() %}
+                                <th>{{ key }}</th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in results %}
+                            <tr>
+                                {% for value in row.values() %}
+                                    <td>{{ value if value is not none else 'нет данных' }}</td>
+                                {% endfor %}
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="no-params" style="margin-top: 20px;">
+                По вашему запросу данных не найдено
+            </div>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    <!-- Навигация -->
+    <div class="mt-5 pt-4 border-top">
+        <a href="/" class="btn btn-primary-custom">На главную</a>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function loadQueryForm() {
+        const querySelect = document.getElementById('query_name');
+        if (querySelect.value) {
+            // Перезагружаем страницу с выбранным запросом
+            window.location.href = `?query_name=${querySelect.value}`;
+        }
+    }
+
+    function clearForm() {
+        const form = document.getElementById('queryForm');
+        const inputs = form.querySelectorAll('input[type="text"], input[type="number"], input[type="date"]');
+        inputs.forEach(input => {
+            input.value = '';
+        });
+    }
+
+    // Авто-фокус на первом поле формы
+    document.addEventListener('DOMContentLoaded', function() {
+        const firstInput = document.querySelector('.form-control-custom');
+        if (firstInput) {
+            firstInput.focus();
+        }
+    });
+</script>
+{% endblock %}

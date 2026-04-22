@@ -1,0 +1,23 @@
+{
+  "external_history_by_passport": {
+    "name": "История болезни по паспорту",
+    "description": "Поиск пациентов по диагнозу (используется как паспортные данные)",
+    "params": [
+      {"name": "diagnosis", "label": "Код диагноза", "type": "number", "required": true, "placeholder": "1"}
+    ]
+  },
+  "internal_history_by_doctor": {
+    "name": "Истории болезни по врачу",
+    "description": "Получение консультаций по ID врача",
+    "params": [
+      {"name": "doctor_id", "label": "ID врача", "type": "number", "required": true, "placeholder": "1"}
+    ]
+  },
+  "consultations_by_history": {
+    "name": "Консультации по истории болезни",
+    "description": "Получение консультаций по ID врача",
+    "params": [
+      {"name": "doctor_id", "label": "ID врача", "type": "number", "required": true, "placeholder": "1"}
+    ]
+  }
+}

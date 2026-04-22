@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+
+{% block title %}Доступ запрещен{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Убираем все фоны для body, чтобы не было конфликтов */
+    body {
+        background: none !important;
+        min-height: 100vh;
+    }
+
+    .error-container {
+        background-color: rgba(255, 255, 255, 0.95);
+        border-radius: 20px;
+        padding: 50px 40px;
+        margin: 80px auto;
+        max-width: 800px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        text-align: center;
+        position: relative;
+    }
+
+    .permission-icon {
+        width: 120px;
+        height: 120px;
+        margin: 0 auto 30px;
+        background: rgba(220, 53, 69, 0.1);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 3px solid rgba(220, 53, 69, 0.2);
+    }
+
+    .permission-icon i {
+        font-size: 50px;
+        color: #dc3545;
+    }
+
+    .error-title {
+        font-size: 2.5rem;
+        color: #dc3545;
+        margin-bottom: 20px;
+        font-weight: 700;
+    }
+
+    .error-message {
+        font-size: 1.2rem;
+        color: #495057;
+        margin-bottom: 30px;
+        line-height: 1.6;
+    }
+
+    .btn-403 {
+        padding: 12px 35px;
+        font-size: 1.1rem;
+        border-radius: 10px;
+        margin: 0 10px 15px;
+        min-width: 180px;
+        transition: all 0.3s;
+    }
+
+    .btn-403:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="error-container">
+        <!-- Иконка -->
+        <div class="permission-icon">
+            <i class="fas fa-ban"></i>
+        </div>
+
+        <!-- Заголовок -->
+        <h1 class="error-title">Доступ запрещен</h1>
+
+        <!-- Сообщение -->
+        <div class="error-message">
+            <strong>У вас нет прав для доступа к этому модулю</strong><br>
+            Для получения доступа обратитесь к системному администратору.
+        </div>
+
+        <!-- Кнопки -->
+        <div class="mt-4">
+            <a href="{{ url_for('index') }}" class="btn btn-primary btn-403">
+                <i class="fas fa-home me-2"></i>На главную
+            </a>
+            <a href="javascript:history.back()" class="btn btn-outline-secondary btn-403">
+                <i class="fas fa-arrow-left me-2"></i>Вернуться назад
+            </a>
+        </div>
+
+        <!-- Скрытый элемент для передачи пути к картинке -->
+        <div id="image-path" data-image="{{ url_for('bp_auth.static', filename='images/access_denied.jpg') }}" style="display: none;"></div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Функция для установки фона через JavaScript
+        function setBackgroundImage() {
+            // Получаем путь к картинке из data-атрибута
+            const imagePath = document.getElementById('image-path').dataset.image;
+
+            // Создаем изображение для проверки
+            const img = new Image();
+
+            img.onload = function() {
+                // Если картинка загрузилась успешно
+                document.body.style.backgroundImage = 'linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4)), url("' + imagePath + '")';
+                document.body.style.backgroundRepeat = 'no-repeat';
+                document.body.style.backgroundPosition = 'center center';
+                document.body.style.backgroundSize = 'cover';
+                document.body.style.backgroundAttachment = 'fixed';
+                console.log('Фоновое изображение успешно загружено');
+            };
+
+            img.onerror = function() {
+                // Если картинка не загрузилась
+                console.warn('Не удалось загрузить фоновое изображение, используется запасной фон');
+
+                // Пробуем альтернативные пути
+                const alternativePaths = [
+                    '/static/images/access_denied.jpg',
+                    '/bp_auth/static/images/access_denied.jpg',
+                    'https://images.unsplash.com/photo-1584820927498-cfe5211fd8bf?ixlib=rb-1.2.1&auto=format&fit=crop&w=1200&q=80'
+                ];
+
+                // Пробуем каждый путь
+                tryNextPath(alternativePaths, 0);
+            };
+
+            img.src = imagePath;
+        }
+
+        // Функция для перебора альтернативных путей
+        function tryNextPath(paths, index) {
+            if (index >= paths.length) {
+                // Если все пути не сработали, используем градиентный фон
+                document.body.style.background = 'linear-gradient(135deg, #f5f7fa 0%, #e4edf5 100%)';
+                return;
+            }
+
+            const img = new Image();
+            img.onload = function() {
+                document.body.style.backgroundImage = 'linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4)), url("' + paths[index] + '")';
+                document.body.style.backgroundRepeat = 'no-repeat';
+                document.body.style.backgroundPosition = 'center center';
+                document.body.style.backgroundSize = 'cover';
+                document.body.style.backgroundAttachment = 'fixed';
+            };
+            img.onerror = function() {
+                tryNextPath(paths, index + 1);
+            };
+            img.src = paths[index];
+        }
+
+        // Устанавливаем фон
+        setBackgroundImage();
+
+        // Добавляем обработчик для кнопки "Вернуться назад"
+        document.querySelector('a[href="javascript:history.back()"]').addEventListener('click', function(e) {
+            e.preventDefault();
+            if (window.history.length > 1) {
+                window.history.back();
+            } else {
+                window.location.href = '/';
+            }
+        });
+
+        // Добавляем эффект при наведении на иконку
+        const icon = document.querySelector('.permission-icon');
+        icon.addEventListener('mouseenter', function() {
+            this.style.transform = 'scale(1.1)';
+            this.style.transition = 'transform 0.3s';
+        });
+
+        icon.addEventListener('mouseleave', function() {
+            this.style.transform = 'scale(1)';
+        });
+    });
+</script>
+{% endblock %}

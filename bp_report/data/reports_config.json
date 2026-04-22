@@ -1,0 +1,79 @@
+{
+  "get_doctor_statistics": {
+    "name": "Статистика работы врача за месяц",
+    "description": "Статистика работы конкретного врача за выбранный месяц",
+    "monthly_only": true,
+    "params": [
+      {
+        "name": "doctor_id_param",
+        "label": "Врач",
+        "type": "select",
+        "required": true,
+        "placeholder": "Выберите врача"
+      },
+      {
+        "name": "month_year_param",
+        "label": "Месяц и год",
+        "type": "month_year",
+        "required": true,
+        "default": "current"
+      }
+    ]
+  },
+  "get_hospital_statistics": {
+    "name": "Общая статистика больницы за месяц",
+    "description": "Общая статистика работы больницы за выбранный месяц",
+    "monthly_only": true,
+    "params": [
+      {
+        "name": "month_year_param",
+        "label": "Месяц и год",
+        "type": "month_year",
+        "required": true,
+        "default": "current"
+      }
+    ]
+  },
+  "get_patient_discharges": {
+    "name": "Выписка пациентов за месяц",
+    "description": "Список пациентов, выписанных за выбранный месяц",
+    "monthly_only": true,
+    "params": [
+      {
+        "name": "month_year_param",
+        "label": "Месяц и год",
+        "type": "month_year",
+        "required": true,
+        "default": "current"
+      }
+    ]
+  },
+  "get_consultations_by_date": {
+    "name": "Консультации за месяц",
+    "description": "Консультации, проведенные за выбранный месяц",
+    "monthly_only": true,
+    "params": [
+      {
+        "name": "month_year_param",
+        "label": "Месяц и год",
+        "type": "month_year",
+        "required": true,
+        "default": "current"
+      }
+    ]
+  },
+  "get_department_statistics": {
+    "name": "Статистика по отделениям за месяц",
+    "description": "Статистика работы отделений за выбранный месяц",
+    "monthly_only": true,
+    "params": [
+      {
+        "name": "month_year_param",
+        "label": "Месяц и год",
+        "type": "month_year",
+        "required": true,
+        "default": "current"
+      }
+    ]
+  }
+}

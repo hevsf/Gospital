@@ -1,0 +1,257 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block extra_css %}
+<style>
+/* Стили для истории назначений */
+.appointment-card {
+    background: white;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 15px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.appointment-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #eee;
+}
+
+.appointment-status {
+    padding: 5px 15px;
+    border-radius: 20px;
+    font-size: 0.9em;
+    font-weight: 600;
+}
+
+.status-назначено, .status-scheduled {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.status-выполнено, .status-completed {
+    background: #d4edda;
+    color: #155724;
+}
+
+.status-черновик, .status-draft {
+    background: #e2e3e5;
+    color: #383d41;
+}
+
+.status-отменено, .status-cancelled {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+.appointment-details {
+    margin-bottom: 15px;
+}
+
+.appointment-details p {
+    margin-bottom: 8px;
+    color: #333;
+}
+
+.appointment-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+}
+
+.btn {
+    padding: 8px 16px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-block;
+    transition: background 0.3s;
+}
+
+.btn-primary {
+    background: #2196F3;
+    color: white;
+}
+
+.btn-primary:hover {
+    background: #1976D2;
+}
+
+.btn-success {
+    background: #4CAF50;
+    color: white;
+}
+
+.btn-success:hover {
+    background: #388E3C;
+}
+
+.btn-secondary {
+    background: #f0f0f0;
+    color: #333;
+}
+
+.btn-secondary:hover {
+    background: #e0e0e0;
+}
+
+.btn-danger {
+    background: #ff6b6b;
+    color: white;
+}
+
+.btn-danger:hover {
+    background: #d32f2f;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.no-appointments {
+    text-align: center;
+    padding: 40px;
+    background: white;
+    border-radius: 8px;
+    color: #777;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="page-title">{{ title }}</h1>
+        <a href="{{ url_for('bp_basket.basket_index') }}" class="btn btn-secondary-custom">
+            ← Главная
+        </a>
+    </div>
+
+    <div class="appointments-list">
+        {% if appointments %}
+            {% for appointment in appointments %}
+            <div class="appointment-card">
+                <div class="appointment-header">
+                    <h3 style="margin: 0;">Назначение #{{ appointment.id_appointment }}</h3>
+                    <span class="appointment-status status-{{ appointment.status or appointment.get('status', '').lower() or 'unknown' }}">
+                        {{ appointment.status or appointment.get('status', 'Не указан') }}
+                    </span>
+                </div>
+
+                <div class="appointment-details">
+                    <p><strong>Пациент:</strong> {{ appointment.patient_address or appointment.get('patient_address', 'Не указан') }}
+                        {% if appointment.patient_age or appointment.get('patient_age') %}
+                        ({{ appointment.patient_age or appointment.get('patient_age') }} лет)
+                        {% endif %}
+                    </p>
+                    <p><strong>Паспорт:</strong> {{ appointment.patient_passport or appointment.get('patient_passport', 'Не указан') }}</p>
+                    <p><strong>Дата:</strong>
+                        {% if appointment.appointment_date %}
+                            {% if appointment.appointment_date is string %}
+                                {{ appointment.appointment_date }}
+                            {% else %}
+                                {{ appointment.appointment_date.strftime('%d.%m.%Y %H:%M') }}
+                            {% endif %}
+                        {% else %}
+                            {{ appointment.get('appointment_date', 'Не указана') }}
+                        {% endif %}
+                    </p>
+                    <p><strong>Срочность:</strong> {{ appointment.urgency or appointment.get('urgency', 'Не указана') }}</p>
+                    {% if appointment.doctor_name or appointment.get('doctor_name') %}
+                    <p><strong>Врач:</strong> {{ appointment.doctor_name or appointment.get('doctor_name', 'Не указан') }}</p>
+                    {% endif %}
+                    {% if appointment.notes or appointment.get('notes') %}
+                    <p><strong>Примечания:</strong> {{ appointment.notes or appointment.get('notes') }}</p>
+                    {% endif %}
+                </div>
+
+                <div class="appointment-actions">
+                    <a href="{{ url_for('bp_basket.appointment_details', appointment_id=appointment.id_appointment) }}"
+                       class="btn btn-primary-custom btn-sm">
+                        Подробнее
+                    </a>
+                    {% if appointment.status and appointment.status != 'отменено' and appointment.status != 'выполнено' %}
+                    <button class="btn btn-danger btn-sm cancel-btn"
+                            onclick="cancelAppointment({{ appointment.id_appointment }})"
+                            data-appointment-id="{{ appointment.id_appointment }}">
+                        Отменить
+                    </button>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="no-appointments">
+                <h3>Нет назначений</h3>
+                <p>У вас пока нет созданных назначений</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="action-buttons mt-4">
+        <a href="{{ url_for('bp_basket.analyses_list') }}" class="btn btn-primary-custom">
+            <i class="fas fa-plus-circle me-2"></i> Новое назначение
+        </a>
+        <a href="{{ url_for('bp_basket.basket_index') }}" class="btn btn-secondary-custom">
+            Главная корзины
+        </a>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Функция для отмены назначения
+async function cancelAppointment(appointmentId) {
+    if (!confirm('Вы уверены, что хотите отменить это назначение?')) {
+        return;
+    }
+
+    try {
+        const response = await fetch(`/basket/cancel_appointment/${appointmentId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+            alert('Назначение успешно отменено');
+            location.reload(); // Обновляем страницу для отображения изменений
+        } else {
+            alert('Ошибка: ' + data.message);
+        }
+    } catch (error) {
+        console.error('Ошибка:', error);
+        alert('Произошла ошибка при отмене назначения');
+    }
+}
+
+// Подсветка кнопок при наведении
+document.addEventListener('DOMContentLoaded', function() {
+    const buttons = document.querySelectorAll('.btn');
+    buttons.forEach(btn => {
+        btn.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-2px)';
+            this.style.boxShadow = '0 4px 8px rgba(0,0,0,0.2)';
+        });
+
+        btn.addEventListener('mouseleave', function() {
+            this.style.transform = '';
+            this.style.boxShadow = '';
+        });
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}Ошибка{% endblock %}
+
+{% block extra_css %}
+<style>
+.error-container {
+    background: white;
+    border-radius: 10px;
+    padding: 40px;
+    max-width: 500px;
+    width: 100%;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    text-align: center;
+}
+
+.error-icon {
+    font-size: 64px;
+    margin-bottom: 20px;
+    color: #ff6b6b;
+}
+
+.error-title {
+    color: #333;
+    margin-bottom: 15px;
+    font-size: 24px;
+}
+
+.error-message {
+    color: #666;
+    margin-bottom: 30px;
+    line-height: 1.5;
+}
+
+.error-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="main-container d-flex justify-content-center align-items-center">
+    <div class="error-container">
+        <div class="error-icon">⚠️</div>
+        <h1 class="error-title">Произошла ошибка</h1>
+        <p class="error-message">{{ message }}</p>
+
+        <div class="error-actions">
+            <a href="{{ url_for('bp_basket.basket_index') }}" class="btn btn-primary-custom">
+                Вернуться на главную
+            </a>
+            <a href="{{ url_for('bp_auth.login') }}" class="btn btn-secondary-custom">
+                Перейти к авторизации
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

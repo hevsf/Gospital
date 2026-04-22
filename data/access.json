@@ -1,0 +1,24 @@
+{
+    "admin": [
+        "bp_auth",
+        "bp_medical",
+        "bp_query"
+    ],
+    "head": [
+        "bp_auth",
+        "bp_medical",
+        "bp_query"
+    ],
+    "helpphys": [
+        "bp_auth",
+        "bp_medical",
+        "bp_query"
+    ],
+    "phys": [
+        "bp_auth",
+        "bp_query"
+    ],
+    "patient": [
+        "bp_auth"
+    ]
+}

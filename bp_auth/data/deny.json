@@ -1,0 +1,17 @@
+{
+    "patient": [
+        "bp_reports:create",
+        "bp_reports:view",
+        "bp_reports:list",
+        "bp_reports:delete",
+        "bp_reports:export"
+    ],
+    "phys": [
+        "bp_reports:create",
+        "bp_reports:delete"
+    ],
+    "helpphys": [
+        "bp_reports:create",
+        "bp_reports:delete"
+    ]
+}

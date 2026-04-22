@@ -1,0 +1,1 @@
+SELECT * FROM gospital.Istoria_bolezni;

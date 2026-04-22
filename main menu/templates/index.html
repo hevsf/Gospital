@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+
+{% block title %}Главная страница{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Бейдж с ролью пользователя в правом верхнем углу */
+    .user-role-badge {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: var(--light-blue);
+        color: var(--dark-blue);
+        padding: 8px 16px;
+        border-radius: 20px;
+        font-weight: 500;
+        font-size: 14px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        z-index: 1000;
+        border: 1px solid rgba(44, 128, 255, 0.2);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    /* Стили для кнопок меню - все кнопки одинаковые */
+    .menu-btn {
+        background: white !important;
+        border: 2px solid var(--border-color) !important;
+        color: var(--text-dark) !important;
+        border-radius: 8px !important;
+        padding: 15px 20px !important;
+        font-weight: 500 !important;
+        transition: all 0.3s !important;
+        margin-bottom: 15px !important;
+        display: flex !important;
+        align-items: flex-start !important;
+        width: 100% !important;
+    }
+
+    .menu-btn:hover {
+        border-color: var(--primary-blue) !important;
+        color: var(--primary-blue) !important;
+        background: var(--light-blue) !important;
+        transform: translateY(-2px) !important;
+    }
+
+    .menu-btn.exit-btn {
+        border-color: #f8d7da !important;
+        color: #721c24 !important;
+    }
+
+    .menu-btn.exit-btn:hover {
+        border-color: #f5c6cb !important;
+        color: #721c24 !important;
+        background: #f8d7da !important;
+    }
+
+    .menu-btn.exit-btn i {
+        color: #dc3545 !important;
+    }
+
+    .menu-btn i {
+        color: var(--primary-blue) !important;
+        margin-right: 15px !important;
+        font-size: 24px !important;
+        flex-shrink: 0;
+    }
+
+    .menu-btn-content {
+        flex-grow: 1;
+        text-align: left !important;
+    }
+
+    .menu-title {
+        text-align: left !important;
+        margin-bottom: 10px !important;
+    }
+
+    .menu-description {
+        font-size: 13px !important;
+        margin-top: 5px !important;
+        color: var(--text-light) !important;
+        text-align: left !important;
+    }
+
+    .exit-description {
+        color: #dc3545 !important;
+    }
+
+    /* Уменьшаем масштаб меню */
+    .menu-container {
+        max-width: 800px;
+        margin: 0 auto;
+    }
+
+    .page-title {
+        text-align: center !important;
+        border-bottom: none;
+    }
+
+    .subtitle {
+        text-align: center !important;
+        color: var(--text-light);
+        margin-bottom: 40px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Бейдж с ролью пользователя в правом верхнем углу -->
+{% if session.user_group %}
+<div class="user-role-badge">
+    <i class="fas fa-user-tag"></i>
+    <span>Роль: {{ session.user_group }}</span>
+</div>
+{% endif %}
+
+<div class="container menu-container">
+    <div class="mb-5">
+        <h1 class="page-title">Медицинская информационная система</h1>
+        <p class="subtitle">Выберите нужный раздел для работы</p>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card-custom">
+                <div class="card-body p-4">
+                    <h4 class="mb-4" style="text-align: center;">Доступные функции</h4>
+
+                    <div class="d-flex flex-column">
+                        <!-- Кнопка 1: Доступ врача - ТОЛЬКО ДЛЯ АДМИНА -->
+                        {% if session.user_group in ['admin', 'head', 'helpphys', 'phys'] %}
+
+                        <a href="{{ url_for('bp_medical.doctor_access') }}" class="menu-btn">
+                            <i class="fas fa-user-md mt-1"></i>
+                            <div class="menu-btn-content">
+                                <div class="menu-title fw-semibold">Доступ врача</div>
+                                <div class="menu-description">Работа с медицинскими данными пациентов</div>
+                            </div>
+                        </a>
+
+                        <!-- Кнопка 2: Назначение анализов -->
+                        <a href="{{ url_for('bp_basket.analyses_list') }}" class="menu-btn">
+                            <i class="fas fa-flask mt-1"></i>
+                            <div class="menu-btn-content">
+                                <div class="menu-title fw-semibold">Назначение анализов</div>
+                                <div class="menu-description">Назначение анализов пациентам через систему корзины</div>
+                            </div>
+                        </a>
+
+                        <!-- Кнопка 3: Отчеты -->
+                        <a href="{{ url_for('bp_reports.reports_main') }}" class="menu-btn">
+                            <i class="fas fa-chart-bar mt-1"></i>
+                            <div class="menu-btn-content">
+                                <div class="menu-title fw-semibold">Отчеты</div>
+                                <div class="menu-description">Генерация и просмотр отчетов</div>
+                            </div>
+                        </a>
+
+                        <!-- Кнопка 4: Работа с запросами -->
+                        <a href="{{ url_for('bp_query.query_main') }}" class="menu-btn">
+                            <i class="fas fa-search mt-1"></i>
+                            <div class="menu-btn-content">
+                                <div class="menu-title fw-semibold">Работа с запросами</div>
+                                <div class="menu-description">Выполнение аналитических запросов</div>
+                            </div>
+                        </a>
+                        {% endif %}
+
+                        <!-- КНОПКА ВЫХОДА ИЗ СИСТЕМЫ (всегда отображается) -->
+                        <a href="/exit" class="menu-btn exit-btn">
+                            <i class="fas fa-sign-out-alt mt-1"></i>
+                            <div class="menu-btn-content">
+                                <div class="menu-title fw-semibold">Выход из системы</div>
+                                <div class="menu-description exit-description">Завершение текущей сессии работы</div>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

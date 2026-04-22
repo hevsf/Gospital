@@ -1,0 +1,248 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block extra_css %}
+<style>
+/* Стили для деталей назначения */
+.appointment-info {
+    background: #f8f9fa;
+    padding: 20px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    border-left: 4px solid #2196F3;
+}
+
+.appointment-info p {
+    margin-bottom: 10px;
+    color: #333;
+}
+
+.items-list {
+    margin-top: 30px;
+}
+
+.item-card {
+    background: white;
+    border: 1px solid #e0e0e0;
+    border-radius: 6px;
+    padding: 15px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.item-info {
+    flex: 1;
+}
+
+.item-name {
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 5px;
+}
+
+.item-details {
+    color: #666;
+    font-size: 0.9em;
+}
+
+.item-quantity {
+    background: #e3f2fd;
+    color: #1976D2;
+    padding: 5px 15px;
+    border-radius: 20px;
+    font-weight: 600;
+}
+
+.action-buttons {
+    margin-top: 30px;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-block;
+    transition: background 0.3s;
+}
+
+.btn-primary {
+    background: #2196F3;
+    color: white;
+}
+
+.btn-primary:hover {
+    background: #1976D2;
+}
+
+.btn-secondary {
+    background: #f0f0f0;
+    color: #333;
+}
+
+.btn-secondary:hover {
+    background: #e0e0e0;
+}
+
+.btn-success {
+    background: #4CAF50;
+    color: white;
+}
+
+.btn-success:hover {
+    background: #388E3C;
+}
+
+.btn-danger {
+    background: #ff6b6b;
+    color: white;
+}
+
+.btn-danger:hover {
+    background: #d32f2f;
+}
+
+.status-badge {
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 0.8em;
+    font-weight: 600;
+}
+
+.status-назначено, .status-scheduled {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.status-выполнено, .status-completed {
+    background: #d4edda;
+    color: #155724;
+}
+
+.status-черновик, .status-draft {
+    background: #e2e3e5;
+    color: #383d41;
+}
+
+.status-отменено, .status-cancelled {
+    background: #f8d7da;
+    color: #721c24;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="page-title">{{ title }}</h1>
+
+    <div class="appointment-info">
+        <p><strong>Пациент:</strong> {{ appointment.patient_address or appointment.get('patient_address', 'Не указан') }}</p>
+        <p><strong>Паспорт:</strong> {{ appointment.patient_passport or appointment.get('patient_passport', 'Не указан') }}</p>
+        <p><strong>Дата:</strong>
+            {% if appointment.appointment_date %}
+                {% if appointment.appointment_date is string %}
+                    {{ appointment.appointment_date }}
+                {% else %}
+                    {{ appointment.appointment_date.strftime('%d.%m.%Y %H:%M') }}
+                {% endif %}
+            {% else %}
+                {{ appointment.get('appointment_date', 'Не указана') }}
+            {% endif %}
+        </p>
+        <p><strong>Статус:</strong>
+            <span class="status-badge status-{{ appointment.status or appointment.get('status', '').lower() or 'unknown' }}">
+                {{ appointment.status or appointment.get('status', 'Не указан') }}
+            </span>
+        </p>
+        <p><strong>Срочность:</strong> {{ appointment.urgency or appointment.get('urgency', 'Не указана') }}</p>
+        {% if appointment.notes or appointment.get('notes') %}
+        <p><strong>Примечания:</strong> {{ appointment.notes or appointment.get('notes', '') }}</p>
+        {% endif %}
+        {% if appointment.doctor_name or appointment.get('doctor_name') %}
+        <p><strong>Врач:</strong> {{ appointment.doctor_name or appointment.get('doctor_name', 'Не указан') }}</p>
+        {% endif %}
+    </div>
+
+    <div class="items-list">
+        <h3>Назначенные анализы ({{ items|length }}):</h3>
+        {% if items %}
+            {% for item in items %}
+            <div class="item-card">
+                <div class="item-info">
+                    <div class="item-name">{{ item.analysis_name or item.get('analysis_name', 'Не указан') }}</div>
+                    <div class="item-details">
+                        <span>Код: {{ item.analysis_code or item.get('analysis_code', 'Не указан') }}</span>
+                        •
+                        <span>Категория: {{ item.category or item.get('category', 'Не указана') }}</span>
+                    </div>
+                </div>
+                <div class="item-quantity">
+                    {{ item.quantity or item.get('quantity', 1) }} шт.
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div style="text-align: center; padding: 30px; color: #777;">
+                <p>Анализы не найдены</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="action-buttons">
+        <a href="{{ url_for('bp_basket.appointment_history') }}" class="btn btn-secondary">
+            ← Назад к истории
+        </a>
+        <a href="{{ url_for('bp_basket.analyses_list') }}" class="btn btn-success">
+            Новое назначение
+        </a>
+        <a href="{{ url_for('bp_basket.basket_index') }}" class="btn btn-primary">
+            Главная
+        </a>
+        {% if appointment.status and appointment.status != 'отменено' and appointment.status != 'выполнено' %}
+        <button class="btn btn-danger" onclick="cancelAppointment({{ appointment.id_appointment }})">
+            Отменить назначение
+        </button>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Функция для отмены назначения
+async function cancelAppointment(appointmentId) {
+    if (!confirm('Вы уверены, что хотите отменить это назначение?')) {
+        return;
+    }
+
+    try {
+        const response = await fetch(`/basket/cancel_appointment/${appointmentId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+            alert('Назначение успешно отменено');
+            location.reload(); // Обновляем страницу для отображения изменений
+        } else {
+            alert('Ошибка: ' + data.message);
+        }
+    } catch (error) {
+        console.error('Ошибка:', error);
+        alert('Произошла ошибка при отмене назначения');
+    }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,1 @@
+id_doctor,pasportnie_dannie_doctor,FIO,specializacia,adres,god_rojdenia,date_start_work,date_stop_work,id_otdelenie

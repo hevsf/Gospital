@@ -1,0 +1,1 @@
+OtdeleniePalataPatientSELECT * FROM gospital.Palata;

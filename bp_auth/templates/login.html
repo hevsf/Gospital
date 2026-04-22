@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}Вход в систему{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-center align-items-center" style="min-height: 80vh;">
+    <div class="card-custom" style="max-width: 400px; width: 100%;">
+        <div class="card-body p-4">
+            <h2 class="text-center mb-4" style="color: var(--primary-blue);">Вход в систему</h2>
+            
+            {% if error %}
+            <div class="alert-custom alert alert-danger">
+                {{ error }}
+            </div>
+            {% endif %}
+            
+            <form method="post" action="{{ url_for('bp_auth.login') }}">
+                <div class="mb-3">
+                    <label for="login" class="form-label">Логин</label>
+                    <input type="text" id="login" name="login" class="form-control-custom" required>
+                </div>
+                <div class="mb-4">
+                    <label for="password" class="form-label">Пароль</label>
+                    <input type="password" id="password" name="password" class="form-control-custom" required>
+                </div>
+                <button type="submit" class="btn btn-primary-custom w-100 py-2">
+                    Войти
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

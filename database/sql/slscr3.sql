@@ -1,0 +1,4 @@
+SELECT *, TIMESTAMPDIFF(DAY, D.date_start_work, CURDATE())/365 AS stazh
+FROM Doctor D
+ORDER BY stazh DESC
+LIMIT 1;

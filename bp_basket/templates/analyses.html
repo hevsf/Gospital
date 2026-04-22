@@ -1,0 +1,547 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block extra_css %}
+<style>
+/* Стили для упрощенного интерфейса с сортировкой */
+.container {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.analyses-column {
+    flex: 3;
+}
+
+.sidebar {
+    flex: 1;
+    min-width: 300px;
+}
+
+.categories-section {
+    background: white;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.category-header {
+    background: #2196F3;
+    color: white;
+    padding: 15px;
+    border-radius: 6px;
+    margin-bottom: 15px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.category-header h3 {
+    margin: 0;
+}
+
+.analyses-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 15px;
+    margin-top: 15px;
+}
+
+.analysis-item {
+    background: #f8f9fa;
+    border: 1px solid #e0e0e0;
+    border-radius: 6px;
+    padding: 15px;
+    transition: all 0.3s;
+}
+
+.analysis-item:hover {
+    border-color: #2196F3;
+    box-shadow: 0 2px 8px rgba(33, 150, 243, 0.2);
+}
+
+.analysis-code {
+    font-weight: 600;
+    color: #1976D2;
+    font-size: 0.9em;
+    margin-bottom: 5px;
+}
+
+.analysis-name {
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 10px;
+}
+
+.add-btn {
+    width: 100%;
+    padding: 8px;
+    background: #4CAF50;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background 0.3s;
+}
+
+.add-btn:hover {
+    background: #388E3C;
+}
+
+.add-btn:disabled {
+    background: #ccc;
+    cursor: not-allowed;
+}
+
+.patient-section {
+    background: white;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.patient-info {
+    background: #e3f2fd;
+    padding: 15px;
+    border-radius: 6px;
+    margin-top: 10px;
+}
+
+.basket-section {
+    background: white;
+    border-radius: 8px;
+    padding: 20px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.basket-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #f0f0f0;
+}
+
+.basket-items {
+    max-height: 300px;
+    overflow-y: auto;
+    margin-bottom: 15px;
+}
+
+.basket-item {
+    background: #f8f9fa;
+    padding: 12px;
+    margin-bottom: 8px;
+    border-radius: 6px;
+    border-left: 4px solid #4CAF50;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.item-name {
+    font-weight: 600;
+}
+
+.item-code {
+    color: #666;
+    font-size: 0.9em;
+}
+
+.remove-btn {
+    background: #ff6b6b;
+    color: white;
+    border: none;
+    padding: 5px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.5);
+    z-index: 1000;
+    justify-content: center;
+    align-items: center;
+}
+
+.modal-content {
+    background: white;
+    width: 90%;
+    max-width: 500px;
+    border-radius: 8px;
+    padding: 20px;
+}
+
+.patient-option {
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    margin-bottom: 8px;
+    cursor: pointer;
+}
+
+.patient-option:hover {
+    background: #f5f5f5;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 30px;
+    color: #777;
+}
+
+.action-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 15px;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="main-container">
+    <div class="card-custom mb-4">
+        <div class="card-header-custom">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h2 class="mb-0">📋 {{ title }}</h2>
+                    <p class="mb-0 mt-2" style="opacity: 0.9;">Сортировка анализов по категориям</p>
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="/" class="btn btn-secondary-custom">
+                        На главную
+                    </a>
+                    <a href="{{ url_for('bp_basket.basket_index') }}" class="btn btn-secondary-custom">
+                        Корзина назначений
+                    </a>
+                    <a href="{{ url_for('bp_basket.appointment_history') }}" class="btn btn-secondary-custom">
+                        История назначений
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="analyses-column">
+            <!-- Категории анализов -->
+            {% for category, analyses_list in categories.items() %}
+            <div class="categories-section">
+                <div class="category-header">
+                    <h3>{{ category }} ({{ analyses_list|length }})</h3>
+                </div>
+
+                <div class="analyses-list">
+                    {% for analysis in analyses_list %}
+                    <div class="analysis-item">
+                        <div class="analysis-code">Код: {{ analysis.analysis_code }}</div>
+                        <div class="analysis-name">{{ analysis.analysis_name }}</div>
+                        <div style="color: #666; font-size: 0.9em; margin-bottom: 10px;">
+                            ID: {{ analysis.id_analysis }}
+                        </div>
+                        <button
+                            class="add-btn"
+                            onclick="addAnalysisToBasket({{ analysis.id_analysis }})"
+                            {% if not selected_patient %}disabled{% endif %}
+                        >
+                            Добавить в корзину
+                        </button>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="sidebar">
+            <!-- Пациент -->
+            <div class="patient-section">
+                <h3>👤 Пациент</h3>
+                {% if selected_patient %}
+                <div class="patient-info">
+                    <p><strong>Паспорт:</strong> {{ selected_patient.passport }}</p>
+                    <p><strong>Адрес:</strong> {{ selected_patient.address }}</p>
+                    <p><strong>Возраст:</strong> {{ selected_patient.age or 'Не указан' }}</p>
+                    {% if selected_patient.diagnosis %}
+                    <p><strong>Диагноз:</strong> {{ selected_patient.diagnosis }}</p>
+                    {% endif %}
+                </div>
+                <button onclick="showPatientModal()" class="btn btn-primary-custom" style="width: 100%; margin-top: 10px;">
+                    Сменить пациента
+                </button>
+                {% else %}
+                <p>Для назначения анализов выберите пациента</p>
+                <button onclick="showPatientModal()" class="btn btn-primary-custom" style="width: 100%;">
+                    Выбрать пациента
+                </button>
+                {% endif %}
+            </div>
+
+            <!-- Корзина -->
+            <div class="basket-section">
+                <div class="basket-header">
+                    <h3>🛒 Корзина назначений</h3>
+                    <span style="background: #4CAF50; color: white; padding: 5px 10px; border-radius: 20px;">
+                        {{ basket|length }}
+                    </span>
+                </div>
+
+                <div class="basket-items">
+                    {% if basket %}
+                        {% for item in basket %}
+                        <div class="basket-item">
+                            <div>
+                                <div class="item-name">{{ item.analysis_name }}</div>
+                                <div class="item-code">{{ item.analysis_code }}</div>
+                            </div>
+                            <button class="remove-btn" onclick="removeFromBasket({{ item.analysis_id }})">
+                                Удалить
+                            </button>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="empty-state">
+                            <p>Корзина пуста</p>
+                        </div>
+                    {% endif %}
+                </div>
+
+                {% if basket %}
+                <div class="action-buttons">
+                    {% if selected_patient %}
+                    <button class="btn btn-primary-custom" onclick="createAppointment()">
+                        Создать назначение
+                    </button>
+                    {% else %}
+                    <button class="btn btn-primary-custom" disabled>
+                        Создать назначение
+                    </button>
+                    {% endif %}
+
+                    <button class="btn btn-secondary-custom" onclick="clearBasket()">
+                        Очистить корзину
+                    </button>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Навигация -->
+    <div class="mt-5 pt-4 border-top d-flex gap-3">
+        <a href="/" class="btn btn-secondary-custom">На главную</a>
+        <a href="{{ url_for('bp_basket.basket_index') }}" class="btn btn-secondary-custom">Корзина назначений</a>
+    </div>
+</div>
+
+<!-- Модальное окно выбора пациента -->
+<div class="modal" id="patientModal">
+    <div class="modal-content">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h3>Выберите пациента</h3>
+            <button onclick="closePatientModal()" style="background: none; border: none; font-size: 24px; cursor: pointer;">&times;</button>
+        </div>
+
+        <div id="patientList" style="max-height: 400px; overflow-y: auto;">
+            {% if patients %}
+                {% for patient in patients %}
+                <div class="patient-option"
+                     onclick="selectPatient('{{ patient.passport }}')"
+                     style="cursor: pointer; padding: 12px; border: 1px solid #ddd; border-radius: 6px; margin-bottom: 8px;">
+                    <div style="font-weight: 600;">{{ patient.address }}</div>
+                    <div style="color: #666; font-size: 0.9em; margin-top: 5px;">
+                        Паспорт: {{ patient.passport }} | Возраст: {{ patient.age or '?' }}
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-state">
+                    <p>Пациенты не найдены</p>
+                    <p>У вас нет прикрепленных пациентов</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+console.log('JavaScript загружен');
+
+// Модальные окна
+function showPatientModal() {
+    console.log('Открытие модального окна пациента');
+    document.getElementById('patientModal').style.display = 'flex';
+}
+
+function closePatientModal() {
+    console.log('Закрытие модального окна пациента');
+    document.getElementById('patientModal').style.display = 'none';
+}
+
+// Выбор пациента
+async function selectPatient(passport) {
+    console.log('Выбор пациента:', passport);
+
+    if (!passport) {
+        console.error('Паспорт пациента не указан');
+        return;
+    }
+
+    try {
+        const response = await fetch('{{ url_for("bp_basket.select_patient") }}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: 'passport=' + encodeURIComponent(passport)
+        });
+
+        const data = await response.json();
+        console.log('Ответ сервера:', data);
+
+        if (data.success) {
+            closePatientModal();
+            location.reload();
+        } else {
+            console.error('Ошибка сервера:', data.message);
+            alert('Ошибка: ' + data.message);
+        }
+    } catch (error) {
+        console.error('Ошибка запроса:', error);
+        alert('Произошла ошибка при выборе пациента');
+    }
+}
+
+// Закрытие модальных окон при клике вне
+window.onclick = function(event) {
+    const modal = document.getElementById('patientModal');
+    if (event.target === modal) {
+        closePatientModal();
+    }
+}
+
+// Отладочная информация при загрузке страницы
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('DOM загружен');
+    const patientOptions = document.querySelectorAll('.patient-option');
+    console.log('Найдено пациентов:', patientOptions.length);
+
+    // Добавляем обработчики событий для отладки
+    patientOptions.forEach(function(option, index) {
+        option.addEventListener('click', function() {
+            console.log('Клик по пациенту #' + index);
+        });
+    });
+});
+
+// Добавление в корзину
+async function addAnalysisToBasket(analysisId) {
+    console.log('Adding analysis:', analysisId);
+
+    {% if not selected_patient %}
+    console.log('Сначала выберите пациента');
+    return;
+    {% endif %}
+
+    try {
+        const response = await fetch('{{ url_for("bp_basket.add_to_basket") }}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: 'analysis_id=' + analysisId
+        });
+
+        const data = await response.json();
+        console.log('Response:', data);
+
+        if (data.success) {
+            location.reload();
+        } else {
+            console.error('Error:', data.message);
+        }
+    } catch (error) {
+        console.error('Error:', error);
+    }
+}
+
+// Удаление из корзины
+async function removeFromBasket(analysisId) {
+    try {
+        const response = await fetch('{{ url_for("bp_basket.remove_from_basket", analysis_id=0) }}'.replace('0', analysisId));
+        const data = await response.json();
+
+        if (data.success) {
+            location.reload();
+        } else {
+            console.error('Error:', data.message);
+        }
+    } catch (error) {
+        console.error('Error:', error);
+    }
+}
+
+// Очистка корзины
+async function clearBasket() {
+    try {
+        const response = await fetch('{{ url_for("bp_basket.clear_basket") }}');
+        const data = await response.json();
+
+        if (data.success) {
+            location.reload();
+        } else {
+            console.error('Error:', data.message);
+        }
+    } catch (error) {
+        console.error('Error:', error);
+    }
+}
+
+// Создание назначения
+async function createAppointment() {
+    try {
+        const response = await fetch('{{ url_for("bp_basket.create_appointment") }}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: 'notes=&urgency=обычная'
+        });
+
+        const data = await response.json();
+        console.log('Create appointment response:', data);
+
+        if (data.success) {
+            window.location.href = '{{ url_for("bp_basket.appointment_details", appointment_id=0) }}'.replace('0', data.appointment_id);
+        } else {
+            console.error('Error:', data.message);
+        }
+    } catch (error) {
+        console.error('Error:', error);
+    }
+}
+
+// Закрытие модальных окон при клике вне
+window.onclick = function(event) {
+    const modal = document.getElementById('patientModal');
+    if (event.target === modal) {
+        closePatientModal();
+    }
+}
+</script>
+{% endblock %}
